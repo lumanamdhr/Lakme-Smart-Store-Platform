@@ -117,7 +117,7 @@ function Shop({
   setSelectedCategory("All");
   setActiveSub(null);
   setMinPrice(100);
-  setMaxPrice(800);
+  setMaxPrice(2000);
   onClearSearch();
 };
 
@@ -269,7 +269,7 @@ function Shop({
                   <input
                     type="range"
                     min="100"
-                    max="800"
+                    max="2000"
                     step="10"
                     value={minPrice}
                     onChange={(event) => {
@@ -296,7 +296,7 @@ function Shop({
                   <input
                     type="range"
                     min="100"
-                    max="800"
+                    max="2000"
                     step="10"
                     value={maxPrice}
                     onChange={(event) => {
@@ -347,7 +347,7 @@ function Shop({
                   activeSub ||
                   selectedCategory !== "All" ||
                   minPrice !== 100 ||
-                  maxPrice !== 800) && (
+                  maxPrice !== 2000) && (
                   <button
                     onClick={clearFilters}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-medium text-gray-600 shadow-sm transition hover:text-rose-600"

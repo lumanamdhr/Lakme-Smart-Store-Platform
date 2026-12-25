@@ -300,7 +300,7 @@ const handleLoginSuccess = async (role) => {
 
     await transferGuestCartToCustomer();
 
-    setCurrentPage("checkout");
+    setCurrentPage("home");
 
     return;
   }
