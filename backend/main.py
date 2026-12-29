@@ -76,12 +76,16 @@ def calculate_age(date_of_birth: date) -> int:
 
 app = FastAPI()
 
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
 # Serve product images from backend/static/
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"], #allow react frontend to communicate with API
+    allow_origins=origins, #allow react frontend to communicate with API
     allow_credentials=True, #allows credentilas such as authentication inof when implement login
     allow_methods=["*"], #allows the HTTP methods as GET POST PUT DELETE
     allow_headers=["*"], #allows frontend to send HTTP headers
@@ -1404,45 +1408,39 @@ def get_sales_dashboard(
     )
 
     # 4. PAYMENT METHOD BREAKDOWN
-
-    payment_method_group = case(
-        (Sale.payment_method.in_(["cash", "cash_on_delivery"]), "Cash"),
-        else_=Sale.payment_method
-        ).label("payment_method")
+    # 4. PAYMENT METHOD BREAKDOWN
 
     payment_results = (
         db.query(
-            payment_method_group,
-            func.count(Sale.id).label("orders")
-        )
-        .group_by(payment_method_group)
-        .all()
-    )
-
-    payment_breakdown = [
-        {
-            "payment_method": payment_method,
-            "orders": orders
-        }
-        for payment_method, orders in payment_results
-    ]
-
-    """payment_results = (
-        db.query(
             Sale.payment_method,
-            func.count(Sale.id)
+            func.count(Sale.id).label("orders")
         )
         .group_by(Sale.payment_method)
         .all()
     )
 
+    # Combine cash and cash_on_delivery into one category
+    payment_counts = {}
+
+    for payment_method, orders in payment_results:
+
+        if payment_method in ["cash", "cash_on_delivery"]:
+            payment_method = "Cash"
+
+        elif payment_method is None:
+            payment_method = "Unknown"
+
+        payment_counts[payment_method] = (
+            payment_counts.get(payment_method, 0) + orders
+        )
+
     payment_breakdown = [
         {
             "payment_method": payment_method,
             "orders": orders
         }
-        for payment_method, orders in payment_results
-    ]"""
+        for payment_method, orders in payment_counts.items()
+    ]
 
     # 5. TOP SELLING PRODUCTS
     
