@@ -6,14 +6,17 @@ import {
   ShieldCheck,
   CheckCircle2,
 } from "lucide-react";
+import EsewaMockPayment from "./EsewaMockPayment";
 
 function Checkout({ onHomeClick, onOrderComplete }) {
   const [paymentMethod, setPaymentMethod] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [orderSuccess, setOrderSuccess] = useState(false);
+  const [showEsewa, setShowEsewa] = useState(false);
+  const [esewaAmount, setEsewaAmount] = useState(0);
 
-  const handleCheckout = async () => {
+  const handleCheckout = async (esewaConfirmed = false) => {
     if (!paymentMethod) {
       setMessage("Please select a payment method.");
       return;
@@ -26,6 +29,20 @@ function Checkout({ onHomeClick, onOrderComplete }) {
 
     if (!token) {
       setMessage("Please login before checking out.");
+      setLoading(false);
+      return;
+    }
+
+    if (paymentMethod === "esewa" && esewaConfirmed !== true) {
+      try {
+        const customerId = localStorage.getItem("customer_id");
+        const cartRes = await fetch(`http://127.0.0.1:8000/cart/${customerId}`);
+        const cartData = await cartRes.json();
+        setEsewaAmount(cartData.total || 0);
+      } catch (err) {
+        setEsewaAmount(0);
+      }
+      setShowEsewa(true);
       setLoading(false);
       return;
     }
@@ -108,6 +125,18 @@ function Checkout({ onHomeClick, onOrderComplete }) {
   // =========================================================
   // SUCCESS SCREEN
   // =========================================================
+  if (showEsewa) {
+    return (
+      <EsewaMockPayment
+        amount={esewaAmount}
+        onCancel={() => setShowEsewa(false)}
+        onSuccess={() => {
+          setShowEsewa(false);
+          handleCheckout(true);
+        }}
+      />
+    );
+  }
 
   if (orderSuccess) {
     return (
@@ -371,7 +400,7 @@ function Checkout({ onHomeClick, onOrderComplete }) {
 
           {/* Button */}
           <button
-            onClick={handleCheckout}
+            onClick={() => handleCheckout()}
             disabled={loading}
             className="mt-8 w-full cursor-pointer rounded-full bg-slate-900 py-4 text-sm font-semibold text-white transition hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
